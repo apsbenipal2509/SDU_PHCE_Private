@@ -97,17 +97,17 @@ it's a good real example of "need more values -> need more bits.")
    | Type | Predicted | Measured |
    |---|---|---|
    | `char` | 1 | |
-   | `int` | | |
-   | `short` | | |
-   | `long` | | |
-   | `long long` | | |
-   | `unsigned int` | | |
-   | `bool` | | |
-   | `float` | | |
-   | `double` | | |
-   | `long double` | | |
-   | `char16_t` | | |
-   | `size_t` | | |
+   | `int` | 4 | |
+   | `short` | 2 | |
+   | `long` | 4 | |
+   | `long long` | 8 | |
+   | `unsigned int` | 4 | |
+   | `bool` | 1 | |
+   | `float` | 4 | |
+   | `double` | 8 | |
+   | `long double` | 8 | |
+   | `char16_t` | 2 | |
+   | `size_t` | 4 | |
 
 2. Still before touching the board: a fixed-width type, `uint8_t`, from `<cstdint>`
    (already included). The name decodes literally - `u` for unsigned (no negative
@@ -126,8 +126,8 @@ it's a good real example of "need more values -> need more bits.")
 
    | | Predicted | Measured |
    |---|---|---|
-   | `uint8_t` minimum | | |
-   | `uint8_t` maximum | | |
+   | `uint8_t` minimum | 0 | |
+   | `uint8_t` maximum | 255 | |
 
 3. Create a new Pico project `data_types` (C++, **Console over UART**), and copy in
    [`code/data_types.cpp`](code/data_types.cpp). Recall, `stdio_init_all()` and printing
@@ -155,19 +155,26 @@ it's a good real example of "need more values -> need more bits.")
 
 **What was printed for `number = 256`, and why?**
 
-> _Answer:_
+> _Answer:_ number = 0
+
+uint8_t can store values from 0 to 255.
+When 256 is assigned, it wraps around modulo 256,
+resulting in 0.
 >
 
 **Why does `uint8_t` exist at all, if `int` can already hold every value it can? Give one
 situation where the exact size matters and a plain `int` would be the wrong choice.**
 
-> _Answer:_
+> _Answer:_ uint8_t guarantees exactly 8 bits on every supported platform.
+It is useful when working with hardware registers, communication
+protocols and memory-constrained systems where an exact data
+size is required. A normal int may use more memory.
 >
 
 **Attached file(s):**
 
 > _Filename:_
->
+> data_types.cpp
 
 ---
 
