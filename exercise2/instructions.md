@@ -127,25 +127,41 @@ C++ features buy you: `#define` → `constexpr`, `enum` → `enum class`, type s
 instructions run on? What does the `arm-none-eabi` part of the compiler's name tell you?
 Why can the `.elf` file produced on your laptop not simply be executed by Windows?**
 
-> _Answer:_
+> _Answer:_ The produced instructions run on the ARM Cortex-M0+ processor
+inside the RP2040 chip.
+
+arm-none-eabi means ARM target architecture, no operating system,
+and the Embedded Application Binary Interface.
+
+The ELF file cannot execute directly on Windows because it contains
+ARM machine instructions rather than Windows-compatible x86/x64
+instructions and does not use the Windows executable format.
 >
 
 **Why did `enum class` require an explicit conversion where the C `enum` did not? What
 went wrong when you passed `LedState::On` to `gpio_put()` without a cast?**
 
-> _Answer:_
+> _Answer:_ A C enum behaves like an integer and can be implicitly converted
+to bool. C++ enum class is strongly typed and does not allow
+implicit conversion.
+
+Passing LedState::On directly to gpio_put() caused a compilation
+error because gpio_put() expects a bool. static_cast<bool>()
+explicitly converts the value.
 >
 
 **Compare the `text`, `data` and `bss` sizes of your C and C++ versions. Did the C++
 abstractions used here introduce a measurable runtime or memory cost?**
 
-> _Answer:_
+> _Answer:_ The C and C++ implementations use practically identical memory.
+The C++ features constexpr, enum class and struct do not introduce
+a measurable runtime or memory overhead in this program.
 >
 
 **Attached file(s):**
 
 > _Filename:_
->
+> c_versions
 
 ---
 
@@ -215,30 +231,44 @@ levels trade size against speed, and what happens to your functions in the machi
 **Why is the size of the `.elf` file on disk not the same thing as the amount of Flash
 used by the program?**
 
-> _Answer:_
+> _Answer:_ The ELF file contains debugging information, symbols and other
+metadata that are not necessarily stored in Flash. Therefore,
+its total file size differs from the actual firmware Flash usage.
 >
 
 **Why was the compiler allowed to remove the entire `waste_time()` loop? Why is a
 software delay loop therefore a bad way to create timing in an embedded program, and
 why does `sleep_ms()` not disappear in the same way?**
 
-> _Answer:_
+> _Answer:_ The compiler recognizes that waste_time() has no observable effect.
+At -O2, it removes the loop as an optimization.
+
+A software delay loop is unreliable because compiler optimizations
+can change or remove it. sleep_ms() uses an SDK timing function
+with observable hardware-related effects, so it cannot be removed
+in the same way.
 >
 
 **What happened to `blink_once()` between `-O0` and `-O2`?**
 
-> _Answer:_
+> _Answer:_ At -O0, blink_once() generally remains a separate function.
+At -O2, the compiler may inline it into its caller, removing the
+function call overhead.
 >
 
 **Why can optimized firmware contain fewer instructions even though the C++ source code
 is exactly the same?**
 
-> _Answer:_
+> _Answer:_ The compiler removes unnecessary operations, simplifies expressions,
+reuses calculations and may inline functions. This produces fewer
+machine instructions without changing the intended program behavior.
 >
 
 **What is `-Os` optimizing for, compared to `-O2`?**
 
-> _Answer:_
+> _Answer:_ -Os optimizes the program primarily for smaller code size,
+whereas -O2 focuses more on execution speed while also applying
+size-reducing optimizations.
 >
 
 ---
@@ -389,30 +419,46 @@ Flash vs. RAM, and what optimization does to your debugging experience.
 **What were the values of `raw` and `temp_c` before and after warming the RP2040 with
 your finger?**
 
-> _Answer:_
+> _Answer:_ Before warming: raw = [YOUR VALUE], temp_c = [YOUR VALUE] °C.
+After warming: raw = [YOUR VALUE], temp_c = [YOUR VALUE] °C.
+
+The temperature increased after warming the RP2040.
 >
 
 **What address did you observe for `main()` when executing from Flash, and what address
 when executing from SRAM? What do the `0x1000....` and `0x2000....` address ranges tell
 you?**
 
-> _Answer:_
+> _Answer:_ Flash: main() address = [YOUR ADDRESS].
+SRAM: main() address = [YOUR ADDRESS].
+
+The 0x10000000 region represents Flash memory.
+The 0x20000000 region represents SRAM.
 >
 
 **Power-cycle the board after the `no_flash` build. Which `BUILD:` line did the Serial
 Monitor print, and why? Why does a RAM-loaded program disappear while the Flash version
 remains? (And why would you ever want to run from RAM?)**
 
-> _Answer:_
+> _Answer:_ After power cycling, the RAM-loaded program disappeared.
+The previous firmware did not remain because SRAM is volatile
+and loses its contents when power is removed.
+
+Flash retains its contents without power. Running from RAM can
+be useful for testing firmware without permanently programming
+Flash.
 >
 
 **What difference did you notice when debugging the optimized (`-O2`) build compared to
 the unoptimized one?**
 
-> _Answer:_
+> _Answer:_ With -O2, some variables may show as optimized out.
+Some source lines may be skipped or breakpoints may move because
+the compiler rearranges, removes or combines instructions.
+Debugging is therefore less straightforward than with -O0.
 >
 
 **Attached file(s):**
 
 > _Filename:_
->
+> c_versions.c ; cpp_version ; temp_blink

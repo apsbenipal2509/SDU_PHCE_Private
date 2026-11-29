@@ -13,9 +13,10 @@ instructions have been followed and your Pico development environment is in plac
 
 **Anything that did not work, and how you solved it:**
 
-> _Answer:_
->
-
+> _Answer:_ The Raspberry Pi Pico development environment was set up using SETUP.md.
+Visual Studio Code and the Raspberry Pi Pico extension were installed.
+The Pico SDK and required build tools were configured.
+> 
 ---
 
 ## Exercise 2: Build and run the blinker
@@ -51,7 +52,10 @@ environment works from source code all the way to running firmware on the Pico W
 
 **If the build or flash failed, what was the error and what fixed it?**
 
-> _Answer:_
+> _Answer:_ The Blink project was created for the Raspberry Pi Pico W.
+stdio_init_all() and printf("Test") were added.
+The project was built and flashed to the board.
+The LED blink was checked and serial output was verified using the Serial Monitor.
 >
 
 ---
@@ -69,9 +73,57 @@ questions:
 
 | # | Question | Answer |
 |---|----------|--------|
-| 1 | Name | |
-| 2 | Purpose | |
-| 3 | Input or output | |
+| 1 | Name | OLED display|
+| 2 | Purpose | display texts, numbers etc|
+| 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | LED|
+| 2 | Purpose | to show light|
+| 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | Push button|
+| 2 | Purpose | detect user input by press|
+| 3 | Input or output |input |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | Temperature sensor|
+| 2 | Purpose | TO detect the temperature around it|
+| 3 | Input or output |input |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | relay module|
+| 2 | Purpose | an electrical switch|
+| 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | motor driver|
+| 2 | Purpose | to control dc motors|
+| 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | buzzer|
+| 2 | Purpose | produces sound|
+| 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | Light sensor|
+| 2 | Purpose | senses light by sensing the lightest change in temp|
+| 3 | Input or output |input |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name | potentiometer|
+| 2 | Purpose | detects user input by adjustable knob|
+| 3 | Input or output |input |
 
 _Add more blocks as you write._
 
@@ -100,4 +152,4 @@ Simply copy the modified .c file(s) containing your solution to the exercise fol
 **Attached file(s):**
 
 > _Filename:_
->
+> morse.c

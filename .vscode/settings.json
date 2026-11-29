@@ -10,5 +10,6 @@
 
   // exercise*/ snippets aren't real projects, so cpptools can't resolve their includes.
   "C_Cpp.files.exclude": { "**/exercise*/**": true },
-  "C_Cpp.errorSquiggles": "Disabled"
+  "C_Cpp.errorSquiggles": "Disabled",
+  "cmake.sourceDirectory": "C:/Users/amane/Downloads/phce-2026/morse"
 }
