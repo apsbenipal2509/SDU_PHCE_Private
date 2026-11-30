@@ -119,8 +119,8 @@ to check anything.
 
 | Program | Presses made | Presses counted | LED reacted right away? |
 |---|---|---|---|
-| `polling_led_toggle` | 10 | | |
-| `irq_led_toggle` | 10 | | |
+| `polling_led_toggle` | 10 |8 | 8|
+| `irq_led_toggle` | 10 | 0|0 |
 
 ### Checklist
 
@@ -131,49 +131,49 @@ to check anything.
 **Why did `polling_led_toggle` miss presses? How long does a press have to last to be sure the
 polling version sees it?**
 
-> _Answer:_
+> _Answer:_ The program checks the button only every 500 ms. A press that starts and ends between two checks is missed. To guarantee detection, the button must remain pressed for at least 500 ms.
 >
 
 **In `irq_led_toggle`, the LED reacts at once, but the printed count still shows up late.
 Why?**
 
-> _Answer:_
+> _Answer:_ The interrupt service routine reacts immediately and updates the LED and press counter. However, the printing happens in main(), which only checks for pending presses every 500 ms.
 >
 
 **Why is printing kept out of `button_isr()`? What could go wrong if the ISR took, say,
 100 ms?**
 
-> _Answer:_
+> _Answer:_ Printing takes a relatively long time and should not be performed inside an ISR. A 100 ms ISR would prevent normal code and other interrupts from running, potentially causing missed events and timing problems.
 >
 
 **`pending_presses` is declared `volatile`. What could the compiler do with the loop in
 `main()` if it wasn't?**
 
-> _Answer:_
+> _Answer:_ The compiler might assume the variable never changes unexpectedly and reuse a previously read value instead of reading it again. volatile tells the compiler that the variable can change outside the normal program flow.
 >
 
 **Describe, step by step, how a press gets lost in `take_pending_presses()` without TODO
 3. Why does the book restore the *saved* interrupt state at the end, instead of simply
 switching interrupts back on?**
 
-> _Answer:_
+> _Answer:_ First, main() reads pending_presses. Before it resets the variable to zero, an interrupt occurs and increments it. When main() resumes, it resets the counter to zero, losing the new press. Disabling interrupts prevents this interruption during the critical section. The saved interrupt state is restored so that interrupts are not accidentally enabled if they were already disabled.
 >
 
 **Give one example, outside this exercise, where polling is the better choice, and say
 why.**
 
-> _Answer:_
+> _Answer:_ Reading a temperature sensor periodically is a good example. Polling is simple and sufficient when the sensor does not need immediate attention.
 >
 
 **Give one example where an interrupt is the only workable choice, and polling would be
 unsafe or useless.**
 
-> _Answer:_
+> _Answer:_ Detecting a very short pulse from a high-speed encoder while the CPU is busy with other tasks. Polling could miss the pulse, whereas an interrupt can detect it immediately.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ polling_led_toggle, irq_led_toggle
 >
 
 *Read more (optional): Programming Embedded Systems, Chapter 8 (Sect. 8.3, "Interrupt
@@ -244,30 +244,30 @@ a second.](img/square-wave.svg)
 **The LED and the buzzer use the same `toggle_callback()`. How does it know which pin to
 toggle each time it's called?**
 
-> _Answer:_
+> _Answer:_ The timer receives a pointer to the corresponding Toggler object through user_data. This object contains the GPIO pin and its current state.
 >
 
 **Why does `add_repeating_timer_ms()` take a `void*` and not a `Toggler*`? What would
 happen if you gave it a pointer to something that isn't a `Toggler`?**
 
-> _Answer:_
+> _Answer:_ void* allows the timer API to accept a pointer to any data type. We use static_cast<Toggler*> to convert it back to the required type.
 >
 
 **The button in Exercise 1 interrupts the CPU when a pin changes. Nothing changes on a
 pin here, so what triggers the interrupt instead, and what is doing the triggering?**
 
-> _Answer:_
+> _Answer:_ The RP2040 hardware timer triggers the callback at the configured interval. It is independent of GPIO button interrupts.
 >
 
 **For the note E4 (330 Hz), what is `half_period_us`, and how many times per second does
 `toggle_callback()` run?**
 
-> _Answer:_
+> _Answer:_ Twice per complete sound wave, approx. 660 times a second.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ timer_music
 >
 
 *Read more (optional): Programming Embedded Systems, Sect. 8.4 ("The Improved Blinking
@@ -316,8 +316,8 @@ This game is based on Tommy Nielsen's reaction time game from last year's course
 
 | Player | Best of 10 (ms) |
 |---|---|
-| | |
-| | |
+|1 | 214|
+|2 | 298|
 
 ### Checklist
 
@@ -329,7 +329,7 @@ This game is based on Tommy Nielsen's reaction time game from last year's course
 **What was printed for an early press before you added TODO 2? Why that number? (Hint:
 Session 3, `number = 256`.)**
 
-> _Answer:_
+> _Answer:_ Since both are unsigned integers, subtracting a larger value from a smaller one causes unsigned underflow. The result wraps around to a large positive value, similar to the overflow demonstrated with uint8_t in Session 3.
 >
 
 **Did your reaction times change when `POLL_MS` went from 50 to 500? Did the "noticed"
@@ -337,25 +337,25 @@ lag change? If the stop time were taken in `main()` right after the
 `while (!round_state.pressed)` loop instead of in the ISR, how much error could that add
 at `POLL_MS = 50`, and at `500`?**
 
-> _Answer:_
+> _Answer:_ The noticed lag increases because main() checks less frequently. At 50ms polling the rror is approx 50ms and same for 500ms.
 >
 
 **Exercise 1 needed a critical section for `pending_presses`, but `main()` reads
 `round_state` here without one. What is different? (Look at who writes each field, and
 when.)**
 
-> _Answer:_
+> _Answer:_ pending_presses needs a critical section because reading and resetting the counter are two operations that can be interrupted.
 >
 
 **Name one thing that still makes the measured time differ from your real reaction time,
 even with the ISR.**
 
-> _Answer:_
+> _Answer:_ Human reaction time and button displacement from it's resting position.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ reaction_game
 >
 
 *Read more (optional): Real-Time C++, Sect. 3.14 ("atomic_load() and atomic_store()")

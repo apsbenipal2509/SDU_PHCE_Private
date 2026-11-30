@@ -79,18 +79,18 @@ it to your own copy of the repository.
 
 **Part 2 has no `delete`. When is the memory that `second` owns freed?**
 
-> _Answer:_
+> _Answer:_ When second goes out of scope, its destructor automatically frees the memory it owns.
 >
 
 **Why won't `second = first;` compile? What does the "unique" in `unique_ptr` mean?**
 
-> _Answer:_
+> _Answer:_ A unique_ptr cannot be copied because only one smart pointer can own the memory at a time. std::move() transfers ownership from first to second.
 >
 
 **How many KB leaked before the panic in step 4? The chip has 264 KB of RAM, so why not
 264?**
 
-> _Answer:_
+> _Answer:_ It will be less than 264 because pico also needs RAM for stack, global variables, heap management etc
 >
 
 ---
@@ -158,13 +158,13 @@ it worked.
 
 **Why does the LED stay off with `toggle_by_value()`?**
 
-> _Answer:_
+> _Answer:_ Because the function receives a copy of led_on. It changes only the copy, leaving the original variable in main() unchanged.
 >
 
 **A pointer can be `nullptr`, a reference can't. Which of the two would you use for this
 function, and why?**
 
-> _Answer:_
+> _Answer:_ I would use a reference because the function always needs a valid Boolean variable. A reference cannot be null, making it safer and simpler to use.
 >
 
 ---
