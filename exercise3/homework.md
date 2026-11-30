@@ -93,17 +93,17 @@ unfiltered, that flicker would report one physical press as several presses to y
 the difference between `reading` and `stable_state` in your program, and why do you need
 both?**
 
-> _Answer:_
+> _Answer:_ One physical press can produce multiple raw lines because of switch bouncing. With debouncing enabled, it should produce exactly one "pressed" and one "released" message. reading is the current electrical state of the button, while stable_state is the confirmed state after the debounce period. Both are needed to distinguish temporary electrical changes from genuine button presses.
 >
 
 **What happened with `DEBOUNCE_MS = 0`, and why?**
 
-> _Answer:_
+> _Answer:_ With the debounce time set to zero, the program accepts every detected input change immediately. Therefore, switch bouncing can produce multiple pressed and released messages instead of one. The debounce delay filters out these temporary changes.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ button_edges
 >
 
 ---

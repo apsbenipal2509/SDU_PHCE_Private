@@ -79,9 +79,21 @@ questions:
 
 | # | Question | Answer |
 |---|----------|--------|
-| 1 | Name | LED|
-| 2 | Purpose | to show light|
+| 1 | Name |RGB LED|
+| 2 | Purpose | to show rgb light|
 | 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name |Red LED|
+| 2 | Purpose | to show red light|
+| 3 | Input or output |output |
+
+| # | Question | Answer |
+|---|----------|--------|
+| 1 | Name |Infrared Sensor|
+| 2 | Purpose | to measure distance|
+| 3 | Input or output |input |
 
 | # | Question | Answer |
 |---|----------|--------|
@@ -91,8 +103,8 @@ questions:
 
 | # | Question | Answer |
 |---|----------|--------|
-| 1 | Name | Temperature sensor|
-| 2 | Purpose | TO detect the temperature around it|
+| 1 | Name | Temperature & Humidity sensor|
+| 2 | Purpose | TO detect the temperature and humidity around it|
 | 3 | Input or output |input |
 
 | # | Question | Answer |

@@ -281,13 +281,13 @@ off to save a little power on pins that are unused or carrying an analog signal 
 
    | SDK call | Matching line in `gpio_hal` | Matching line in `gpio_registers` | What does it do? |
    |---|---|---|---|
-   | `gpio_init(LED_PIN)` | | | |
-   | `gpio_set_dir(BUTTON_PIN, GPIO_IN)` | | | |
-   | `gpio_pull_down(BUTTON_PIN)` | | | |
-   | `gpio_set_dir(LED_PIN, GPIO_OUT)` | | | |
-   | `gpio_get(BUTTON_PIN)` | | | |
-   | `gpio_put(LED_PIN, true)` | | | |
-   | `gpio_put(LED_PIN, false)` | | | |
+   | `gpio_init(LED_PIN)` |Configure GPIO function and pad | GPIO CTRL and PADS registers |Initialize pin |
+   | `gpio_set_dir(BUTTON_PIN, GPIO_IN)` |CLear GPIO output enable |SIO GPIO_OE_CLR |Set button as input |
+   | `gpio_pull_down(BUTTON_PIN)` |Clear PUE, set PDE |PADS_BANKO |Enable pulldown |
+   | `gpio_set_dir(LED_PIN, GPIO_OUT)` |Set GPIO output enable |SIO GPIO_OE_SET |Set LED as output |
+   | `gpio_get(BUTTON_PIN)` |Read GPIO input |SIO GPIO_IN |Read button |
+   | `gpio_put(LED_PIN, true)` |Set GPIO output |SIO GPIO_OUT_SET |Turn LED on |
+   | `gpio_put(LED_PIN, false)` |Clear GPIO output |SIO GPIO_OUT_CLR |Turn LED off |
 7. Compare the compiled size of all three projects:
    `arm-none-eabi-size build/<project_name>.elf` (run from each project's folder, or use
    the memory usage summary already printed at the end of a normal build). Fill in the
@@ -295,9 +295,9 @@ off to save a little power on pins that are unused or carrying an analog signal 
 
    | Project | `text` size (bytes) |
    |---|---|
-   | `gpio_sdk` | |
-   | `gpio_hal` | |
-   | `gpio_registers` | |
+   | `gpio_sdk` |10676 |
+   | `gpio_hal` |10604 |
+   | `gpio_registers` |10644 |
 
 ### Checklist
 
@@ -309,19 +309,42 @@ off to save a little power on pins that are unused or carrying an analog signal 
 
 **The button is configured with a pull-down resistor. What logic level does the input read when the button is released and when it is pressed? How would this change if a pull-up resistor were used instead?**
 
-> _Answer:_
+> _Answer:_ With a pull-down resistor:
+- Button released: LOW (0)
+- Button pressed: HIGH (1)
+
+With a pull-up resistor:
+- Button released: HIGH (1)
+- Button pressed: LOW (0)
+
+The resistor prevents the input pin from floating and ensures
+a stable logic level when the button is not pressed.
 >
 
 **Did the three projects' compiled sizes actually match how different the source code
 looks, or were they closer/further apart than you expected? Why might that be?**
 
-> _Answer:_
+> _Answer:_ The three implementations may have similar compiled sizes,
+even though their source code looks different.
+
+The SDK functions are abstractions over the same hardware registers.
+The compiler can optimize these abstractions, reducing the differences
+between the generated machine instructions.
 >
 
 **When would you reach for direct register access instead of the SDK, and when is the
 SDK clearly the better choice? Where would the HAL level (`gpio_hal.cpp`) fit in?**
 
-> _Answer:_
+> _Answer:_ Direct register access is useful when precise hardware control,
+maximum performance or minimum overhead is required.
+
+The SDK is better for normal development because it provides
+simpler, readable and portable functions while handling the
+low-level hardware configuration.
+
+The HAL provides an intermediate layer between the SDK and
+direct register access. It makes hardware registers easier
+to access through structured representations.
 >
 
 **`gpio_registers.cpp`/`gpio_hal.cpp` clear the `PUE` bit and set the `PDE` bit for the
@@ -329,12 +352,18 @@ button pin (pull-down). What third combination of those two bits is possible, an
 would it mean electrically for a button input if neither pull-up nor pull-down were
 enabled?**
 
-> _Answer:_
+> _Answer:_ PUE = 0, PDE = 1: Pull-down enabled.
+PUE = 1, PDE = 0: Pull-up enabled.
+PUE = 0, PDE = 0: Neither enabled; the input floats.
+PUE = 1, PDE = 1: Both enabled; this combination should be avoided.
+
+Without either resistor, the input has no defined default
+voltage and can randomly read HIGH or LOW due to electrical noise.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ gpio_hal, gpio_sdk, gpio_registers
 >
 
 Exercises 3 and 4 continue in [`homework.md`](homework.md).

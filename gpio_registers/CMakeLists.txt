@@ -28,35 +28,35 @@ set(PICO_BOARD pico_w CACHE STRING "Board type")
 # Pull in Raspberry Pi Pico SDK (must be before project)
 include(pico_sdk_import.cmake)
 
-project(data_types.cpp C CXX ASM)
+project(gpio_registers C CXX ASM)
 
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(data_types.cpp data_types.cpp.c )
+add_executable(gpio_registers gpio_registers.cpp )
 
-pico_set_program_name(data_types.cpp "data_types.cpp")
-pico_set_program_version(data_types.cpp "0.1")
+pico_set_program_name(gpio_registers "gpio_registers")
+pico_set_program_version(gpio_registers "0.1")
 
 # Modify the below lines to enable/disable output over UART/USB
-pico_enable_stdio_uart(data_types.cpp 0)
-pico_enable_stdio_usb(data_types.cpp 0)
+pico_enable_stdio_uart(gpio_registers 1)
+pico_enable_stdio_usb(gpio_registers 0)
 
 # Add the standard library to the build
-target_link_libraries(data_types.cpp
+target_link_libraries(gpio_registers
         pico_stdlib)
 
 # Add the standard include files to the build
-target_include_directories(data_types.cpp PRIVATE
+target_include_directories(gpio_registers PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}
 )
 
 # Add any user requested libraries
-target_link_libraries(data_types.cpp 
+target_link_libraries(gpio_registers 
         
         )
 
-pico_add_extra_outputs(data_types.cpp)
+pico_add_extra_outputs(gpio_registers)
 
