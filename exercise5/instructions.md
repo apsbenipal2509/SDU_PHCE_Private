@@ -40,9 +40,9 @@ change the same way.
 
 | Knob | `raw` | volts | ohms |
 |---|---|---|---|
-| fully left | | | |
-| middle | | | |
-| fully right | | | |
+| fully left | 2| 0.00564103|17.0940 |
+| middle |511 |0.411795 |1247.86 |
+| fully right |4095 |3.3 | 10000.0|
 
 `raw` jumps by about ___ steps with the knob still. The 9-bit value jumps by ___.
 
@@ -54,22 +54,22 @@ change the same way.
 
 **How many millivolts is one 12-bit step?**
 
-> _Answer:_
+> _Answer:_ 0.806mV
 >
 
 **The knob was still. Why did `raw` move?**
 
-> _Answer:_
+> _Answer:_ The ADC can fluctuate due to electrical noise, small variable voltage and measurement noise.
 >
 
 **Did the 9-bit value jump less? Why?**
 
-> _Answer:_
+> _Answer:_ Yes, generally. raw >> 3 removes the three least significant bits, reducing the effect of small fluctuations. However, it also reduces resolution.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ pot_adc
 >
 
 *Read more (optional): Programming Embedded Systems, Sect. 13.1.4.1 ("Analog circuits"):
@@ -106,7 +106,7 @@ number.
 
 | Normal light | Covered | Your threshold |
 |---|---|---|
-| | | |
+| 144|1680 |700 |
 
 ### Checklist
 
@@ -118,22 +118,22 @@ number.
 
 **Why two thresholds? What would `is_dark = raw > DARK_THRESHOLD;` do in step 5?**
 
-> _Answer:_
+> _Answer:_ Two thresholds prevent rapid switching when the ADC reading fluctuates near the boundary. With one threshold, the led could flicker on and off.
 >
 
 **Between the two thresholds, what does the LED do?**
 
-> _Answer:_
+> _Answer:_ Retains its previous state.
 >
 
 **The ADC has several inputs. Which line picks the sensor's?**
 
-> _Answer:_
+> _Answer:_ adc_select_input(LIGHT_ADC_INPUT);
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ light_led
 >
 
 ---
@@ -184,38 +184,38 @@ Use `constexpr` for constants instead.
 
 **What did `DOUBLE(3 + 4)` print? Write the text the preprocessor made.**
 
-> _Answer:_
+> _Answer:_ 3 + 4 * 2, 11
 >
 
 **Why does `double_value(3 + 4)` give 14?**
 
-> _Answer:_
+> _Answer:_ Function calculates addition first and then multiplication.
 >
 
 **Say you had kept `#define LED_PIN 7`. What would `int LED_PIN {5};` inside a function
 turn into? Why is that a problem?**
 
-> _Answer:_
+> _Answer:_ It gives invalid as 7 cannot be a variable name.
 >
 
 **What was the error in step 8? Why does `#if` avoid it?**
 
-> _Answer:_
+> _Answer:_ A normal if compiles both branches even if one of them is never executed. #if removes unused branch before compilation.
 >
 
 **You deleted `#define EXERCISE`. Which error came first? Why?**
 
-> _Answer:_
+> _Answer:_ The else branch error cam first as processor took undefined identifier in #if ass zero and proceeded with #else.
 >
 
 **`DEBUG_MODE` is off. Where did the printing code go?**
 
-> _Answer:_
+> _Answer:_ The statements are not compiled in the program.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ macros
 >
 
 *Read more (optional): Beginning C++17, Chapter 10 ("Defining Preprocessor Macros",

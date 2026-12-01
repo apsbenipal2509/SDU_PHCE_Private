@@ -69,9 +69,9 @@ same.
 | Line | `x` | `y` |
 |---|---|---|
 | start | 1 | 2 |
-| by value | | |
-| by pointer | | |
-| by reference | | |
+| by value | 1|2 |
+| by pointer | 2|1 |
+| by reference | 1|2 |
 
 ### Checklist
 
@@ -80,17 +80,17 @@ same.
 
 **Why did `swap_by_value()` not swap?**
 
-> _Answer:_
+> _Answer:_ Because the function receives the copies of x and y, it swaps the locals and not the originals.
 >
 
 **The last line shows `x = 1` again. Why?**
 
-> _Answer:_
+> _Answer:_ First the pointer function swapped then the reference function swapped.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ swap
 >
 
 ---
@@ -162,17 +162,17 @@ when to stop.
 
 **What does the base case in `sum_to()` do?**
 
-> _Answer:_
+> _Answer:_ Base case stops recursion when n reaches 0 and returns 0. Remove it and the function keeps calling itself.
 >
 
 **What happened in step 6? Why?**
 
-> _Answer:_
+> _Answer:_ We removed base case so countdown() calls itself with small numbers which further causes board to reset
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ recursion
 >
 
 ---
