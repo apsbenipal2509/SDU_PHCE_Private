@@ -82,46 +82,46 @@ on your phone**:
 **What does `request` hold before it is sent? Which function gets the response, and where
 does the response end up?**
 
-> _Answer:_
+> _Answer:_ Rrequest holds the hostname, URL, response callback (on_body), callback argument (&body) and TLS configuration. The function http_client_request_sync() sends the request, the response is received by on_body() in pieces and stored in the body string.
 >
 
 **What is the `Body:` line? Which part does `extract_fact()` pick out, and how?**
 
-> _Answer:_
+> _Answer:_ The Body: line prints the complete response body in JSON format. extract_fact() searches for "fact":" using find(), then uses substr() to extract the text between the following quotation marks.
 >
 
 **What did step 6 print? What is `result` then? Where does the server say that something
 went wrong?**
 
-> _Answer:_
+> _Answer:_ Press the button for a cat fact http request failed: -16Request failed: -16. 
 >
 
 **What is the difference between station mode (STA) and access point mode (AP)? Which
 mode is your phone in while it runs the hotspot?**
 
-> _Answer:_
+> _Answer:_ STA mode allows the Pico to connect to an existing Wi-Fi network. AP mode allows a device to create its own Wi-Fi network for other devices to join. My phone is in AP mode when it runs the hotspot.
 >
 
 **What was the error in step 7? Is it from the compiler or the linker? Why?**
 
-> _Answer:_
+> _Answer:_ The linker reports an undefined reference to the C function from example_http_client_util.c. Without extern "C", C++ applies name mangling to the function declaration, so its name does not match the C function's name.
 >
 
 **The TLS configuration gets no certificate (`nullptr, 0`). The data is encrypted. Can
 you be sure you talk to the real catfact.ninja?**
 
-> _Answer:_
+> _Answer:_ No. The connection is encrypted, but without checking the server certificate, the Pico cannot verify that it is communicating with the real catfact.ninja. A fake server could potentially impersonate it.
 >
 
 **Why are the hotspot name and password in `wifi.cmake`, not in `catfact.cpp` or
 `CMakeLists.txt`? What happens if you delete `wifi.cmake` and build?**
 
-> _Answer:_
+> _Answer:_ The Wi-Fi name and password are kept separately to avoid exposing private credentials in the source code or committed project files. If wifi.cmake is deleted, CMake cannot include the file and configuration/build generation fails.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ catfact
 >
 
 *Read more (optional): Real-Time C++, Sect. 6.6 ("Understand Name Mangling and
@@ -207,25 +207,25 @@ stops.
 **Find `<!--#uptime-->` in `index.shtml`. Which function makes its text? When does it
 run? Why does the number change only when you reload?**
 
-> _Answer:_
+> _Answer:_ HTTPServer::ssi_handler_function() calls the registered uptime lambda. It runs when the HTTP server generates the webpage and encounters that SSI tag. Reloading requests a new page, so the uptime is calculated again.
 >
 
 **Set `AP_SSID` to the name of a network near you, like your phone's hotspot. Build and
 run. What does the Pico print? Put your own name back.**
 
-> _Answer:_
+> _Answer:_ HTTP Server Error: A WiFi called ... is already around. Pick a unique AP_SSID in wifi.cmake HTTP Server Error: Hotspot not started. Exiting with -1
 >
 
 **Click LED on, then LED off. Use the back button once and press F5. What does the
 browser ask for, and what happens to the LED? A REST API would not change the LED on a
 GET. Why is that a good rule?**
 
-> _Answer:_
+> _Answer:_  
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ webserver
 >
 
 *Read more (optional): Beginning C++17, Chapter 18 ("Lambda Expressions", "The
@@ -266,11 +266,11 @@ The starter keeps every `Fraction` reduced with `std::gcd()`: `2/4` becomes `1/2
 
 | Line | Your output |
 |---|---|
-| `half + third` | |
-| `half * 3` | |
-| `3 * half` | |
-| `sum` | |
-| `sum == 1/1` | |
+| `half + third` |5/6 |
+| `half * 3` |3/2 |
+| `3 * half` |3/2 |
+| `sum` |1/1 |
+| `sum == 1/1` |yes |
 
 ### Checklist
 
@@ -280,28 +280,28 @@ The starter keeps every `Fraction` reduced with `std::gcd()`: `2/4` becomes `1/2
 
 **Why does `operator+=` return `Fraction&`, but `operator+` returns `Fraction`?**
 
-> _Answer:_
+> _Answer:_ += modifies the existing object, so it returns a reference to it. + creates a new object, so it returns a copy by value.
 >
 
 **What was the error in step 9? Why can't `3 * half` use a member function?**
 
-> _Answer:_
+> _Answer:_ Without the non-member overload, the compiler cannot find an operator for an integer on the left and a Fraction on the right. A member operator would belong to the left operand (int), and we cannot add this member to the built-in integer type.
 >
 
 **What was the error in step 10? Which operator would make `half + 1` work?**
 
-> _Answer:_
+> _Answer:_ There is no matching overload for adding a Fraction and an int. An overload accepting an integer, or an implicit converting constructor, could make it work.
 >
 
 **`sum` is `1/3 + 1/3 + 1/3`. What would `sum == Fraction {1, 1}` give without
 `reduce()`? Why?**
 
-> _Answer:_
+> _Answer:_ It would give no: the sum could be stored as 9/9, while Fraction {1, 1} is 1/1. Direct numerator and denominator comparison would fail.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ fraction
 >
 
 *Read more (optional): Beginning C++17, Chapter 12 ("Implementing an Overloaded
