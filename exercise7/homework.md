@@ -35,11 +35,11 @@ Adding 1 to `a/b` gives `(a + b)/b`.
 
 | Line | Your output |
 |---|---|
-| `-f`, then `f` | |
-| `++f`, then `f` | |
-| `f++`, then `f` | |
-| `--f`, then `f` | |
-| `f--`, then `f` | |
+| `-f`, then `f` | -3/4|
+| `++f`, then `f` | 7/4|
+| `f++`, then `f` | 7/4|
+| `--f`, then `f` | 7/4|
+| `f--`, then `f` | 7/4|
 
 ### Checklist
 
@@ -49,23 +49,23 @@ Adding 1 to `a/b` gives `(a + b)/b`.
 
 **Why does `f++` show the old value? Why must postfix return a copy, not a reference?**
 
-> _Answer:_
+> _Answer:_ Postfix returns the value before incrementing. It must return a copy because the original object changes, returning a reference would show the updated value instead.
 >
 
 **Why is `operator-` `const`, but `operator++` is not?**
 
-> _Answer:_
+> _Answer:_ Unary minus creates a new fraction without modifying the original, so it is const, increment modifies the original so it cannot be const.
 >
 
 **Add `show("f   = ", Fraction {1, 0});` and run. What do you get? Why does `reduce()` not
 stop it? How could the constructor protect the class?**
 
-> _Answer:_
+> _Answer:_ 1/0, reduce() doesn't prevent this because std::gcd(1, 0) returns 1, so no division by zero occurs during reduction. The constructor should validate that the denominator is not zero.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ fraction_unary
 >
 
 *Read more (optional): Beginning C++17, Chapter 12 ("Overloading Unary Operators",
@@ -104,17 +104,17 @@ the starter.
 **Change `operator<<` to return `void` and build. What is the error for TODO 6? Why?
 Then change it back.**
 
-> _Answer:_
+> _Answer:_ The chained output fails to compile because the next << operation needsd the stream returned by the previous operation.
 >
 
 **Why does `operator<<` write into `stream`, not into `std::cout`?**
 
-> _Answer:_
+> _Answer:_ It works with any output stream, inculding std::cout and file streams. it also allows chaining multiple << operations.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ fraction_unary
 >
 
 ---
