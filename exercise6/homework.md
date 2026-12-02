@@ -8,7 +8,7 @@ Both exercises use the UML class and object diagrams from the lecture. Draw them
 Open [app.diagrams.net](https://app.diagrams.net) In the left panel, search the shapes for `class` and `object`, or open
 **More Shapes** and tick **UML**.
 
----
+---;
 
 ## Exercise 4: Draw your classes and objects
 
@@ -38,17 +38,17 @@ the objects `main()` creates.
 
 **Why does `PwmLed` have no arrow to `Potentiometer`?**
 
-> _Answer:_
+> _Answer:_ PwmLed only controls the LED using PWM, it does not need to know about the potentiometer. The application class connects the two by reading the potentiometer and setting the LED brightness.
 >
 
 **Why are `MAX_LEVEL` and `MAX_VALUE` not in the object diagram?**
 
-> _Answer:_
+> _Answer:_ They are static members, which means they belong to the classes rather than individual objects. All objects of the same class share the same static member.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ dimmer_classes.drawio.png & dimmer_objects.drawio.png
 >
 
 *Read more (optional): Beginning C++17, Chapter 11 ("Static Members of a Class").
@@ -84,12 +84,12 @@ the LED off. `toggle()` switches the LED: on becomes off, off becomes on.
 
 **What does `explicit` stop? Write one line it would make fail.**
 
-> _Answer:_
+> _Answer:_ Explicit prevents implicit conversion from a pin number to a led object, so Led led = 7; will fail but Led led{7}; works.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ led_class
 >
 
 ---

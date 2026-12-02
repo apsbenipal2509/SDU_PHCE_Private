@@ -65,9 +65,9 @@ That is why `level` prints 256, not 255, with the knob fully right.
 
 | Knob | `raw` | `level` | duty cycle |
 |---|---|---|---|
-| fully left | | | |
-| middle | | | |
-| fully right | | | |
+| fully left | 10|0 |0 |
+| middle | 2874| 179| 50-ish|
+| fully right |4095 |256 | 100|
 
 ### Checklist
 
@@ -77,23 +77,23 @@ That is why `level` prints 256, not 255, with the knob fully right.
 
 **Why shift by 4? What would shifting left do?**
 
-> _Answer:_
+> _Answer:_ Shifting by 4 removes the 4 lowest bits, giving an 8-bit value to match the pwm range. 
 >
 
 **The system clock runs at 125 MHz. One period is `wrap + 1` counts. How many periods
 per second with `wrap` 255? Could you see it blink?**
 
-> _Answer:_
+> _Answer:_ Nope too fast to see it blink, stays on the entire time. f = 488281.25 Hz
 >
 
 **What changed with 12 bits in step 5? Why?**
 
-> _Answer:_
+> _Answer:_ Smoother adjustment and lower pwm frequency.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ pwm_led
 >
 
 *Read more (optional): Real-Time C++, Sect. 9.4 ("A Software PWM Template Class"),
@@ -147,22 +147,22 @@ parameter names.
 **In what order did `Dimmer created`, `Dimmer destroyed` and `main() is done` print?
 Why there?**
 
-> _Answer:_
+> _Answer:_ Dimmere created -> 100 lines show raw and level -> last level 101 -> dimmer destroyed -> main() is done.
 >
 
 **What was the error in step 5? Why does `print_level()` need `level()` to be `const`?**
 
-> _Answer:_
+> _Answer:_ Print_level() receives const Dimmer&. A const object can only call const member functions. Removing const from level() causes a compiler error because the function is no longer guaranteed not to modify the object.
 >
 
 **Which jobs does `Dimmer` do? What goes wrong with a second `Dimmer` on GP27?**
 
-> _Answer:_
+> _Answer:_ Dimmer initializes and reads ADC, configures pwm hardaware, converts adc readings into pwm levels, controls led brightness, prints readings and brightness, turns led off when dimmer destroyed.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ dimmer_class
 >
 
 *Read more (optional): Beginning C++17, Chapter 11 ("Classes and Object-Oriented
@@ -224,35 +224,35 @@ One folder per namespace is usual; here all files share one, to keep it simple.
 **Why does `Potentiometer::read()` select its input every time? What would break without
 it, with two pots?**
 
-> _Answer:_
+> _Answer:_ The pico has one adc shared between multiple input pins, selecting the channel inside read() ensures the correct potentiometer is read every time, even if another sensor has selected a different adc channel. 
 >
 
 **What was the first error in step 6? What did the compiler suggest?**
 
-> _Answer:_
+> _Answer:_ Compiler said pwmLed is not declared in the current scope as the class belongs to hw namespace, suggestion hw::PwmLed
 >
 
 **`ADC_TO_PWM_SHIFT` sits in a namespace without a name in `application.cpp`. Who can use
 it?**
 
-> _Answer:_
+> _Answer:_ It is only needed inside application.cpp. An unknown namespace restricts its visibility to that source file.
 >
 
 **`MAX_LEVEL` is `static`. How can you write `hw::PwmLed::MAX_LEVEL` without any `PwmLed`
 object? Where could `Application` use it?**
 
-> _Answer:_
+> _Answer:_ Max_level belongs to pwmled class rather than an individual led object
 >
 
 **For the light-sensor LED, which classes can you reuse as they are? What would you
 change?**
 
-> _Answer:_
+> _Answer:_ PwmLed, Potentiometer and application which might require a change in tis logic depending on how the control is.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ dimmer_multi
 >
 
 *Read more (optional): Beginning C++17, Chapter 10 ("Namespaces"). Chapter 11
