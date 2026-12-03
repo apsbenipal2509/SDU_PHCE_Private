@@ -40,30 +40,30 @@ one base class, `Sensor`.
 **`Potentiometer` has no `name()`, but `sensor.name()` works for it. Where does it come
 from? Which functions does `Potentiometer` write itself?**
 
-> _Answer:_
+> _Answer:_ Name() comes from the base class Sensor through inheritance. Potentiometer implements its constructor, read() and unit().
 >
 
 **`print_sensor()` only knows `const hw::Sensor&`. How does it call the right `read()`?
 Could it call `read_raw()`? Why not?**
 
-> _Answer:_
+> _Answer:_ Read() is virtual, so C++ uses runtime polymorphism to call the correct derived-class implementation. It cannot call read_raw() because that function is protected in AdcSensor, and print_sensor() only has access to the public Sensor interface.
 >
 
 **What was the first error in step 8? Without the word `override`, what would the
 compiler have said, and where?**
 
-> _Answer:_
+> _Answer:_ Removing const makes LightSensor::read() fail to override the base class function because the signatures differ. The override keyword catches this at compile time. Without it, the compiler would accept a separate function, but LightSensor would remain abstract because it has not implemented the required const read() function.
 >
 
 **`Button` is not an `AdcSensor`. What did `main()` need to print it with the others? Did
 `print_sensor()` change?**
 
-> _Answer:_
+> _Answer:_ Button inherits directly from Sensor, so main() only needs to store its address in the Sensor* array. print_sensor() does not change because it uses the common Sensor interface.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ sensors
 >
 
 *Read more (optional): Beginning C++17, Chapter 13 ("Inheritance in Classes", "Deriving
@@ -105,23 +105,28 @@ Abstract"), pp. 71-72.*
 **Which addresses did the scan find? Which one is the SHTC3? What could the other one
 be?**
 
-> _Answer:_
+> _Answer:_ 0x22 0x3c 0x70 weer recorded and SHTC3 uses I2C address 0x70.
 >
 
 **What did step 8 print? Which function reported the problem?**
 
-> _Answer:_
+> _Answer:_ ��climate started
+I2C devices: 0x22 0x3c 0x70
+measure failed
+measure failed
+measure failed
+shtc3::measure() returns false
 >
 
 **Why does `main()` make the bus, and not `Shtc3`'s constructor? What goes wrong if each
 device makes its own `I2cBus`?**
 
-> _Answer:_
+> _Answer:_ The bus is a shared resource. main() creates one I2cBus and passes it by reference to each device. If every device created its own bus, they could reinitialize the same I2C hardware and interfere with each other.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ climate
 >
 
 *Read more (optional): Beginning C++17, Chapter 13 ("Inheritance vs. Aggregation"), and
@@ -156,24 +161,24 @@ Relationships"), pp. 72-74.*
 **Comment out `display.show()` and run. What does the screen show? Why do drawing and
 sending happen in two steps?**
 
-> _Answer:_
+> _Answer:_ The screen retains its previous contents (or remains blank after startup), because drawing only changes the local buffer in Pico memory. display.show() sends that buffer to the OLED. Separating them allows multiple drawing operations to be combined into one I2C transfer.
 >
 
 **`Shtc3` and `Ssd1306` both hold an `I2cBus&`. Should they share a base class, like the
 sensors in Exercise 1? Should `Ssd1306` derive from `Sensor`? Why?**
 
-> _Answer:_
+> _Answer:_ No. Both devices use an I2C bus, but they perform different functions. Neither is a type of sensor interface simply because it uses I2C. The OLED is a display, not a Sensor.
 >
 
 **`Ssd1306` owns `buffer_` and only uses `bus_`. Which one is composition, which one is
 aggregation?**
 
-> _Answer:_
+> _Answer:_ buffer_ is composition: the OLED owns its display buffer. Bus_ is aggregation: the OLED holds a reference to a bus created and owned elsewhere.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ climate_display
 >
 
 *Read more (optional): Beginning C++17, Chapter 13 ("Inheritance vs. Aggregation").

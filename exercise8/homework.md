@@ -34,19 +34,19 @@ With `virtual` (step 5):
 
 | Line | On the object | Through `check()` |
 |---|---|---|
-| `buzzer` `describe()` | | |
-| `buzzer` `self_test()` | | |
-| `button` `describe()` | | |
-| `button` `self_test()` | | |
+| `buzzer` `describe()` |makes a sound | |
+| `buzzer` `self_test()` | beep| |
+| `button` `describe()` | reads a press| |
+| `button` `self_test()` | press me| |
 
 Without `virtual` (step 7):
 
 | Line | On the object | Through `check()` |
 |---|---|---|
-| `buzzer` `describe()` | | |
-| `buzzer` `self_test()` | | |
-| `button` `describe()` | | |
-| `button` `self_test()` | | |
+| `buzzer` `describe()` | a device| |
+| `buzzer` `self_test()` | beep| |
+| `button` `describe()` | a device| |
+| `button` `self_test()` | press me| |
 
 ### Checklist
 
@@ -57,23 +57,23 @@ Without `virtual` (step 7):
 **Through `check()`, why does `buzzer` give a different `describe()` than on the object?
 Which type picks the function: the type of the reference, or of the object?**
 
-> _Answer:_
+> _Answer:_ Direct call: Buzzer::describe() is called because the object is a Buzzer. Through check(): Device::describe() is called because describe() is not virtual.
 >
 
 **What were the errors in step 6? What do they protect you from?**
 
-> _Answer:_
+> _Answer:_ Direct call: Buzzer::self_test() is called. Through check(): Buzzer::self_test() is still called because self_test() is virtual. C++ uses runtime polymorphism.
 >
 
 **What is the difference between inheritance and polymorphism in this example? Use
 `name()` and `self_test()` to explain.**
 
-> _Answer:_
+> _Answer:_ Self_test() overrides the virtual function in Device. Describe() hides the base-class function because it is not virtual.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ devices
 >
 
 *Read more (optional): Beginning C++17, Chapter 14 ("Calling Inherited Functions",
@@ -119,40 +119,42 @@ print a line when they are made and when they are gone.
 **In the IT variant, `main()` calls `it.set(COLD_CELSIUS)`. Why does that compile? Why is it odd
 for a thermostat?**
 
-> _Answer:_
+> _Answer:_ It compiles because InheritingThermostat inherits the public set() function from FakeSensor. It is odd because a thermostat should use a temperature sensor, not behave like a sensor itself. The thermostat should control the heater, while the sensor measures temperature.
 >
 
 **When `ct` is gone, which `gone` lines print? Why is the sensor still there?**
 
-> _Answer:_
+> _Answer:_ Only Heater gone prints when ct is destroyed because the thermostat owns its Heater. The FakeSensor is not destroyed because ct only holds a reference to the sensor created outside its scope. The sensor is destroyed later, when the outer loop scope ends.
 >
 
 **In Exercise 2, someone writes `class Shtc3 : public I2cBus`. It would work. Why is it still wrong? What
 could code that holds an `Shtc3` do then?**
 
-> _Answer:_
+> _Answer:_ It is wrong because an SHTC3 is not an I2C bus; it is a temperature and humidity sensor that uses an I2C bus. Inheritance represents an "is-a" relationship. Code holding an Shtc3 could then incorrectly use bus operations such as write(), read() and probe(), even though those are not sensor functions.
 >
 
 **You want two thermostats on one sensor. Can the IT variant do it? Can the CT variant? How?**
 
-> _Answer:_
+> _Answer:_ The IT variant cannot naturally share one sensor because each thermostat inherits its own separate FakeSensor. The CT variant can share one sensor because both thermostats can receive a reference to the same FakeSensor in their constructors. Each thermostat can have its own target temperature and Heater while reading the same sensor.
 >
 
 **Fill in for the CT variant: `ComposingThermostat` and `Heater` are composition /
 aggregation. `ComposingThermostat` and `FakeSensor` are composition / aggregation. Why?**
 
-> _Answer:_
+> _Answer:_ Inheritance: InheritingThermostat is a FakeSensor.
+Composition: ComposingThermostat has a Heater.
+Aggregation: ComposingThermostat uses an existing FakeSensor through a reference.
 >
 
 **What is the difference between inheritance, aggregation and composition? Give one
 example of each from this session.**
 
-> _Answer:_
+> _Answer:_ InheritingThermostat owns its Heater; both are destroyed when it goes out of scope. ComposingThermostat owns its Heater, so it is destroyed when ct goes out of scope. The external sensor remains alive after ct is destroyed, so sensor.read() still works.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ thermostat.cpp
 >
 
 ---
