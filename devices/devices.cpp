@@ -19,7 +19,7 @@ public:
     void describe() const { std::cout << name_ << " describe(): a device" << std::endl; }
 
     // virtual
-    virtual void self_test() const { std::cout << name_ << " self_test(): no test" << std::endl; }
+    void self_test() const { std::cout << name_ << " self_test(): no test" << std::endl; }
 
 private:
     std::string name_;
@@ -33,7 +33,7 @@ public:
 
     void describe() const { std::cout << name() << " describe(): makes a sound" << std::endl; }
 
-    void self_test() const override { std::cout << name() << " self_test(): beep" << std::endl; }
+    //void self_test() const override { std::cout << name() << " self_test(): beep" << std::endl; }
 };
 
 // TODO 1: a class Button that is a Device, named "Button". Give it its own describe()
@@ -47,10 +47,10 @@ public:
         std::cout << name() << " describe(): reads a press" << std::endl;
     }
 
-    void self_test() const override
-    {
-        std::cout << name() << " self_test(): press me" << std::endl;
-    }
+    //void self_test() const override
+    //{
+    //    std::cout << name() << " self_test(): press me" << std::endl;
+    //}
 };
 //         ("reads a press") and self_test() ("press me"), like Buzzer.
 

@@ -27,8 +27,8 @@ The starter is [`code/average.cpp`](code/average.cpp).
 
 | Call | Returns `double` | Returns `T` |
 |---|---|---|
-| `average(2, 4, 7)` | | |
-| `average(2.5, 4.5, 6.5)` | | |
+| `average(2, 4, 7)` | 4.33333| 4|
+| `average(2.5, 4.5, 6.5)` |4.50000 | 4.50000|
 
 ### Checklist
 
@@ -39,27 +39,27 @@ The starter is [`code/average.cpp`](code/average.cpp).
 **What is `T` in `average(2, 4, 7)`? In `average(2.5, 4.5, 6.5)`? Who picks it? How many
 functions does the compiler make from the template in step 3?**
 
-> _Answer:_
+> _Answer:_ In average(2, 4, 7), T is int. In average(2.5, 4.5, 6.5), T is double. The compiler deduces T from the arguments. It creates two function instances for these two types.
 >
 
 **Why does `average()` return `double` and not `T`? What happened in step 4?**
 
-> _Answer:_
+> _Answer:_ Returning double preserves decimal values when calculating an integer average. When the return type was changed to T, integer division occurred for integer inputs, so 13 / 3 returned 4 instead of 4.33333.
 >
 
 **What was the error in step 5? Why does `average<double>(1, 2.5, 3)` build?**
 
-> _Answer:_
+> _Answer:_ The compiler could not deduce one T because the arguments had different types (int, double, int). Explicitly specifying double tells the compiler to convert the integer arguments to double.
 >
 
 **Which types work as `T`? What must a type be able to do?**
 
-> _Answer:_
+> _Answer:_ Types that support addition of three values and division by COUNT can work. The result must also be convertible to double when the function returns double.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ average
 >
 
 *Read more (optional): Beginning C++17, Chapter 9 ("Function Templates", "Creating
@@ -95,14 +95,14 @@ class template, `Device<Derived>`. `Buzzer` derives from `Device<Buzzer>`:
 
 | Line | On the object | Through `check()` |
 |---|---|---|
-| `buzzer` `describe()` | | |
-| `buzzer` `self_test()` | | |
-| `button` `describe()` | | |
-| `button` `self_test()` | | |
+| `buzzer` `describe()` |makes a sound |a device |
+| `buzzer` `self_test()` |beep |beep |
+| `button` `describe()` |reads a press |a device |
+| `button` `self_test()` |press me |press me |
 
 | | Session 8, `virtual` | Session 9, class template |
 |---|---|---|
-| `sizeof(Buzzer)` (bytes) | | |
+| `sizeof(Buzzer)` (bytes) | |24 |
 
 ### Checklist
 
@@ -112,35 +112,35 @@ class template, `Device<Derived>`. `Buzzer` derives from `Device<Buzzer>`:
 **Compare the first table with your "With `virtual`" table from Session 8. What is the
 same? What does the work of `virtual` here?**
 
-> _Answer:_
+> _Answer:_ The output is the same as Session 8. In the template version, self_test() calls the derived class's run_self_test() using static_cast. This replaces the runtime dispatch performed by virtual functions.
 >
 
 **Session 8 had one `check(const Device&)`. How many `check()` functions does the
 compiler make here? What are their parameters?**
 
-> _Answer:_
+> _Answer:_ The compiler makes two versions: check<Buzzer>(const Device<Buzzer>&) and check<Button>(const Device<Button>&). Each version accepts the corresponding Device type by const reference.
 >
 
 **Session 8 could keep a `Buzzer` and a `Button` in one array of `const Device*`. Can
 this version? Why?**
 
-> _Answer:_
+> _Answer:_ No because both are different types, they do not share one common non-template base class, so they cannot be stored together in an array of pointers to one common device type.
 >
 
 **Which `Buzzer` is smaller? By how much? What is gone?**
 
-> _Answer:_
+> _Answer:_ Class template should be smaller.
 >
 
 **Give one thing the `virtual` version does better, and one thing the class template
 version does better.**
 
-> _Answer:_
+> _Answer:_ The virtual version supports runtime polymorphism and allows different dervied devices in one base-class array.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ devices_static
 >
 
 ---
