@@ -48,24 +48,24 @@ function template, and switch levels off at compile time.
 **Which lines were gone in step 8? For each way: what takes a message that is switched
 off out of the program?**
 
-> _Answer:_
+> _Answer:_ The DEBUG and INFO messages were removed. In the C version, the preprocessor uses #if to replace disabled logging macros with nothing before compilation. In the C++ version, if constexpr makes the compiler discard the code inside the false branch during compilation.
 >
 
 **In `logging::log<Severity::Info>(...)` the level is a template argument. Why can't it
 be a normal argument, like `logging::log(Severity::Info, ...)`?**
 
-> _Answer:_
+> _Answer:_ A normal function argument is only known when the function runs. A template argument is known at compile time, allowing if constexpr to remove disabled logging code completely.
 >
 
 **Step 9: which line built with the typo, and which did not? Why? Which one do you want
 in a real project?**
 
-> _Answer:_
+> _Answer:_ The C_LOG_DEBUG macro version built because the disabled macro expanded to nothing, so the compiler never checked the misspelled variable. The C++ template version did not build because the compiler still had to evaluate and check the function arguments, even though the DEBUG printing code was disabled. I prefer the C++ template version in a real project because it provides type checking and catches errors in function arguments.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ logging
 >
 
 *Read more (optional): Beginning C++17, Chapter 10 ("Defining Preprocessor Macros",
@@ -115,9 +115,9 @@ and with an exception, and measure what each one costs.
 
 | | Exceptions off (step 6) | Exceptions on (step 10) |
 |---|---|---|
-| `text` (bytes) | | |
-| 1000 failed reads with `Result` (us) | | |
-| 1000 failed reads with exceptions (us) | - | |
+| `text` (bytes) | 23696| 81832|
+| 1000 failed reads with `Result` (us) |122231 | 122237|
+| 1000 failed reads with exceptions (us) | - | 216261|
 
 ### Checklist
 
@@ -128,24 +128,24 @@ and with an exception, and measure what each one costs.
 **How many bytes did the exceptions add to `text`? How much longer does one failed read
 take with an exception than with `Result`?**
 
-> _Answer:_
+> _Answer:_ Extra bytes = exceptions-on 122231 − exceptions-off 122237 and Extra time per failure = 94.024
 >
 
 **Look at the first line of `read_temperature()` and of `read_temperature_or_throw()`.
 Which one shows that it can fail? What must the caller do in each case?**
 
-> _Answer:_
+> _Answer:_ Read_temperature() shows failure in its return type, Result<float, Error>. The caller must check ok() and handle the error. Read_temperature_or_throw() returns a plain float. It can still fail by throwing an exception, so the caller must use try and catch.
 >
 
 **Give one reason to pick exceptions, and one to pick `Result`, for a program on the
 Pico.**
 
-> _Answer:_
+> _Answer:_ Exceptions keep normal return values separate from error handling, making the main code cleaner. Result avoids exception overhead and makes error handling explicit, which can be useful one a resource-limited microcontroller.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ errors
 >
 
 *Read more (optional): Beginning C++17, Chapter 15 ("Handling Errors", "Understanding
@@ -184,8 +184,8 @@ the log.
 
 | | Without the watchdog (step 4) | With the watchdog (step 8) |
 |---|---|---|
-| The next line after `stuck` | | |
-| Seconds from `stuck` to that line | - | |
+| The next line after `stuck` | 10 | 3|
+| Seconds from `stuck` to that line | - | 3|
 
 ### Checklist
 
@@ -196,24 +196,24 @@ the log.
 **What did the Pico do after `stuck` in step 4, and in step 8? How long did step 8 take?
 Where does that time come from?**
 
-> _Answer:_
+> _Answer:_ In step 4 it stays stuck until we reboot and in step 8 the watchdog reboots and restarts the program, which took 3 second approx. The time probably comes from update_ms
 >
 
 **After a reset, how does the program know that the watchdog did it? Why is that worth a
 warning?**
 
-> _Answer:_
+> _Answer:_ If the watchdog doesn't work then the pico resets automatically, so throwing a warning helps know if it was watchdog or normal reset
 >
 
 **What happened in step 9? Nothing was stuck. What must be true for `UPDATE_MS` and
 `WATCHDOG_MS`?**
 
-> _Answer:_
+> _Answer:_ Since the watchdog timeout is 3000 ms, the Pico will restart even during normal operation because it waits too long between watchdog updates.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ watchdog
 >
 
 *Read more (optional): Real-Time C++, Sect. 8.1 ("The Startup Code"), pp. 155-157, and

@@ -25,11 +25,11 @@ handle it with `Result`.
 
 | Raw value | Before (step 2) | After (step 5) |
 |---|---|---|
-| `0x6666` | | |
-| `0x0000` | | |
-| `0x6800` | | |
-| `0xFFFF` | | |
-| `0x6A00` | | |
+| `0x6666` | 24.9989 C|24.9989 C|
+| `0x0000` | -45.0000 C| error, Out of range|
+| `0x6800` | 26.0938 C| 0.00000 C|
+| `0xFFFF` | 129.997 C| 26.0938 C|
+| `0x6A00` | 27.4609 C| error, Out of range|
 
 ### Checklist
 
@@ -38,30 +38,30 @@ handle it with `Result`.
 
 **Which lines were wrong in step 2? Could someone who only reads the output tell?**
 
-> _Answer:_
+> _Answer:_ The readings for 0x0000, 0xFFFF, and 0x6A00 were outside the sensor's measurement range. Someone reading the output could see the unusual temperatures, but would not know they were invalid measurements.
 >
 
 **`to_celsius()` could return a special number for bad data, like -1000. Why is an
 `Error` better?**
 
-> _Answer:_
+> _Answer:_ An Error clearly identifies failure instead of pretending it is a temperature. It also avoids confusion if the special number is ever a valid value in another application.
 >
 
 **`Error` got a third value. Which parts of the code did you have to change? Which parts
 stayed the same? Did `Result` change?**
 
-> _Answer:_
+> _Answer:_ I changed the Error enum, to_string(), and to_celsius() to handle OutOfRange. The Result class did not change because it already supports any error type.
 >
 
 **A real monitor gets `NoAnswer` once, and then `OutOfRange` ten times in a row. What
 could it do for each?**
 
-> _Answer:_
+> _Answer:_ For NoAnswer, it could retry reading the sensor. For repeated OutOfRange errors, it could report a sensor fault and alert the user because the readings may be unreliable.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ checked
 >
 
 *Read more (optional): Beginning C++17, Chapter 15 ("Handling Errors"), and Chapter 16
@@ -93,11 +93,11 @@ could it do for each?**
 
 | Change | Does it build? | The message |
 |---|---|---|
-| `ADC_BITS` is 16, no guard (step 3) | | - |
-| `ADC_BITS` is 16 (step 5) | | |
-| `Sample` is `std::uint8_t`, `ADC_BITS` is 12 (step 7) | | |
-| `Sample` is `std::uint8_t`, `ADC_BITS` is 8 (step 7) | | - |
-| `AdcInput<15>` (step 8) | | |
+| `ADC_BITS` is 16, no guard (step 3) |no | - |
+| `ADC_BITS` is 16 (step 5) |no |build stopped: subcommand failed. |
+| `Sample` is `std::uint8_t`, `ADC_BITS` is 12 (step 7) |no |(adc_read() >> (HARDWARE_BITS - ADC_BITS)); |
+| `Sample` is `std::uint8_t`, `ADC_BITS` is 8 (step 7) |nope | - |
+| `AdcInput<15>` (step 8) |nope | the comparison reduces to '(15 >= 26)'|
 
 ### Checklist
 
@@ -107,30 +107,30 @@ could it do for each?**
 **What did the program print in step 3? When would you have found that mistake without
 the guard, and when do you find it with the guard?**
 
-> _Answer:_
+> _Answer:_ With ADC_BITS set to 16, the program didn't compile as the hardware only provides 12-bit readings. The mistake is detected during compilation with static_assert, before the program runs.
 >
 
 **What does a `static_assert` that holds cost in flash and in time? Compare it with an
 `if` that checks the same thing when the program runs.**
 
-> _Answer:_
+> _Answer:_ A successful static_assert has no runtime cost and does not add executable code to flash. An if statement may add instructions and takes time whenever it is evaluated.
 >
 
 **Why did `std::uint8_t` build with 8 bits but not with 12? Why is comparing with
 `ADC_MAX` better than checking `sizeof(Sample) >= 2`?**
 
-> _Answer:_
+> _Answer:_ A uint8_t can store values from 0 to 255, which is enough for an 8-bit ADC value but not a 12-bit value up to 4095. Comparing with ADC_MAX checks the actual required range rather than assuming capacity from the type's size.
 >
 
 **Can `static_assert` check the value that `pot.read()` returns? Why? Why is the pin a
 template argument here, and not a constructor argument?**
 
-> _Answer:_
+> _Answer:_ No. pot.read() gets its value at runtime, while static_assert checks conditions during compilation. The pin is a template argument because it must be known at compile time so the compiler can check whether it is a valid ADC pin.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ adc_guard
 >
 
 ---
