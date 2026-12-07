@@ -37,7 +37,7 @@ See [`homework.md`](homework.md).
 
 | | Step 7 | Step 8 |
 |---|---|---|
-| LED changes in 10 seconds | | |
+| LED changes in 10 seconds | 10| 2|
 
 ### Checklist
 
@@ -48,23 +48,23 @@ See [`homework.md`](homework.md).
 **Compare `main()` in step 3 and in step 6. What did you change in `main()` and in
 `execute()` to add `heartbeat` in step 7?**
 
-> _Answer:_
+> _Answer:_ In main(), I added heartbeat to the task array and increased TASK_COUNT from 3 to 4. The execute() function did not need any changes because it automatically runs every task in the array.
 >
 
 **`heartbeat()` does not use the `Climate`. Why does it still take a `Climate&`?**
 
-> _Answer:_
+> _Answer:_ All tasks must have the same function signature to be stored in the same array of function pointers. Heartbeat() accepts the reference but does not use it.
 >
 
 **What happened to the LED in step 8, and why? What must every task do, so that the
 others run on time?**
 
-> _Answer:_
+> _Answer:_ The LED changed more slowly because report() delayed the execution for an additional 2 seconds. Every task must finish quickle and avoid long blocking operations so the other tasks can run on time.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ tasks
 >
 
 *Read more (optional): Beginning C++17, Chapter 18 ("Pointers to Functions", "Defining
@@ -104,8 +104,8 @@ lambda and a function object, and ask for the result blocking and non-blocking.
 
 | | Blocking (`rpc::call`) | Non-blocking (`rpc::send`, `rpc::ready`) |
 |---|---|---|
-| The LED while Core 1 works | | |
-| LED toggles while waiting | - | |
+| The LED while Core 1 works | no blink| blinks|
+| LED toggles while waiting | - | 20|
 
 ### Checklist
 
@@ -116,13 +116,13 @@ lambda and a function object, and ask for the result blocking and non-blocking.
 **Which core ran `which_core()`? `rpc::add()` took a function pointer, a lambda and a
 function object. Why does one parameter type fit all three?**
 
-> _Answer:_
+> _Answer:_ Which_core() ran on Core 1. The rpc::add() function accepts std::function, which can store different callable objects, including normal functions, lambdas and function objects, provided they have a compatible signature.
 >
 
 **What did the LED do while Core 1 worked, blocking and non-blocking? What can Core 0
 do in each case? When is blocking good enough?**
 
-> _Answer:_
+> _Answer:_ With blocking cells, the LED remained unchanged while core 0 waited for core 1, with non blocking call the ke toggled while core 1 wworked. Blocking is suitable when core 0 has nothing else important to do.
 >
 
 **A student moves the lambda into a function. `main()` calls `add_clamp()` and then
@@ -136,12 +136,12 @@ void add_clamp()
 }
 ```
 
-> _Answer:_
+> _Answer:_ Capturing limit by reference with [&limit] is unsafe because limit is a local variable inside add_clamp(). It stops existing when the function returns, leaving the lambda with a dangling reference. Capturing by value with [limit] gives the lambda its own copy, which remains valid.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ rpc
 >
 
 *Read more (optional): Beginning C++17, Chapter 18 ("Function Objects", "Basic Function
@@ -186,8 +186,8 @@ OLED, Core 1 measures, and they talk through the FIFOs.
 
 | | Core 0 | Core 1 |
 |---|---|---|
-| Parts it uses: knob, OLED, sensor | | |
-| What it sends to the other core | | |
+| Parts it uses: knob, OLED, sensor |knob and Oled | sensor, knob and oled|
+| What it sends to the other core |1540ms | sensor data|
 
 ### Checklist
 
@@ -198,25 +198,25 @@ OLED, Core 1 measures, and they talk through the FIFOs.
 **In step 9, which of the three lines on the OLED changed right away, and which changed
 only after a delay? Why? Compare with step 8 of Exercise 1, where one slow task was enough to slow down the LED.**
 
-> _Answer:_
+> _Answer:_ The displayed measurement interval changes as you turn the knob. Temperature and humidity update according to the interval received by Core 1. In Exercise 1, a slow task blocked the entire round-robin loop. Here, Core 0 can continue updating the display while Core 1 handles the slower sensor measurements.
 >
 
 **A measurement is two numbers, but a FIFO slot is one 32-bit value. How do both get
 through? What would not work with two `float`s?**
 
-> _Answer:_
+> _Answer:_ The FIFO transfers one 32-bit value at a time. Packing both values into one uint32_t lets us send temperature and humidity together, temperature occupies the upper 16 bits and humidity occupiese the lower.
 >
 
 **The I2C bus is the one thing both cores share: the OLED and the sensor are on it. Read
 `write()` in `i2c_bus.cpp`. What do the two `mutex` lines do? What could happen without
 them?**
 
-> _Answer:_
+> _Answer:_ The mutex protects the shared I2C bus from simultaneous access by Core 0 and Core 1. Without it, OLED and sensor transactions could interfere with each other.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ dual_gui
 >
 
 *Read more (optional): Real-Time C++, Sect. 3.8 ("Generalized Constant Expressions with

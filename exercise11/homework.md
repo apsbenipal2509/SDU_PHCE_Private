@@ -45,30 +45,30 @@ as the callbacks of a button.
 **Line 4 prints 10, but `value` was already 99 when the lambda ran. Line c) prints 99.
 Why?**
 
-> _Answer:_
+> _Answer:_ Line 4 uses [value], which captures a copy of value when the lambda is created. That copy remains 10 even after the original changes to 99. Line c) creates its lambda after value has become 99, so it captures 99.
 >
 
 **Line 5 prints `copy = 2, original = 0`. What does `mutable` allow, and what does it
 not change?**
 
-> _Answer:_
+> _Answer:_ Mutable allows lambda to modify its own captured-by-values copies. It does not modify the original variables outside the lambda.
 >
 
 **In `main()`, the lambdas capture `led`, `rgb` and `display` by reference. Why not by
 value? Why are the references still good when the button is pressed, much later?**
 
-> _Answer:_
+> _Answer:_ We capture by reference because we want to operate on the actual hardware objects, not copies. The objects are created inside main() and remain alive while its infinite loop runs, so the references remain valid when the button is pressed.
 >
 
 **`callbacks` holds `std::function<void()>`. Why can't it hold function pointers,
 `void (*)()`? Which of the lambdas in the list would fit in a function pointer?**
 
-> _Answer:_
+> _Answer:_ A function pointer cannot store captured variables. std::function<void()> can store different callable types, including lambdas with captures, ordinary functions and function objects. Among the seven callbacks, only console_print has no captures and can convert to a void (*)() function pointer.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ lambdas
 >
 
 *Read more (optional): Beginning C++17, Chapter 18 ("Lambda Expressions", "Defining a
@@ -107,24 +107,24 @@ one.
 **What can a function object do that a plain function can't? Use `LedSwitch` as the
 example.**
 
-> _Answer:_
+> _Answer:_ A function object can store its own data. For example, LedSwitch stores the LED pin in pin_, so the same class can control different LEDs using different objects.
 >
 
 **`LedSwitch` is a normal class. What makes its objects work like a function? What does
 `led(true)` really call?**
 
-> _Answer:_
+> _Answer:_ The overloaded operator() makes an object callable like a function. led(true) actually calls: led.operator()(true);
 >
 
 **Compare `LedSwitch` with the lambda from step 5. Which part of the class does
 `[pin = LED_PIN]` stand for, and which part does `(bool on) { ... }` stand for?**
 
-> _Answer:_
+> _Answer:_ [pin = LED_PIN] is equivalent to storing pin as a class data member and initializing it in the constructor; (bool on) { ... } is equivalent to the operator()(bool on) member function.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ functor
 >
 
 ---
