@@ -49,10 +49,9 @@ There is no more homework. Only exam.
 
 | After step 5 | `std::array` | `std::vector` | `etl::vector` |
 |---|---|---|---|
-| container at | | | |
-| bytes at | | | |
-| `sizeof` | | | |
-
+| container at |20001CA4 |20001AF0 |200020E0 |
+| bytes at |20001CA4 |20002A70 |200020EC |
+| `sizeof` |1024 |12 |1036 |
 ### Checklist
 
 - [ ] TODO 1-3 filled in; the table is filled in
@@ -62,24 +61,26 @@ There is no more homework. Only exam.
 **The `std::vector` holds 1024 bytes, but its `sizeof` is much smaller. Where are its
 bytes? Use the addresses in your table. What is different for the `etl::vector`?**
 
-> _Answer:_
+> _Answer:_ For std::vector the bytes are stored separately in heap memory. The container only stores a pointer, size and capacity, which explains its small size of 12 bytes. Whereas for etl::vector the bytes are stored inside the container itself. Its size of 1036 bytes includes the fixed storage.
 >
 
 **What happened to each of the three buffers when it had to hold 1025 bytes? Which of
 them found the problem when the program was built, and which when it ran?**
 
-> _Answer:_
+> _Answer:_ std::array: Cannot resize because its size is fixed at compile time. Calling resize() causes a compilation error.
+std::vector: Can grow dynamically. If its capacity is insufficient, it allocates new memory and moves the existing data.
+etl::vector: Cannot exceed its fixed capacity of 1024 bytes. It cannot grow to 1025 bytes.
 >
 
 **The OLED always needs 1024 bytes. Which of the three fits it best, and why? Give one
 case where you would pick each of the other two.**
 
-> _Answer:_
+> _Answer:_ Std::array is the best choice because the oled framebuffer always requires exactly 1024 bytes. Its size is known at compiler time, it does not need dynamic memory allocation and its memory usage is predictable. Use std::vector when the required size changes dynamically. Use etl::vector when the size can change but a maximum capacity is known in advance.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ buffers
 >
 
 *Read more (optional): Beginning C++17, Chapter 5 ("Using array<T,N> Containers", "Using
@@ -120,8 +121,8 @@ a `std::string_view`, and keep a long text from running over the end of its buff
 
 | | Step 6 | Step 8 |
 |---|---|---|
-| Text after `char[16]:` | | |
-| canary | | |
+| Text after `char[16]:` |"OVERHEAT WARNING ON SENSOR CHANNEL 0" needed: 0 | "#2: OVERHEAT WA" needed: 40|
+| canary |0x204E4F20, CORRUPTED| 0xCAFEBABE, intact|
 
 ### Checklist
 
@@ -132,26 +133,26 @@ a `std::string_view`, and keep a long text from running over the end of its buff
 **In step 4, `c_command == on_command` did not match, but both hold `LED_ON`. What does
 `==` compare there? Why does it work for a `std::string`?**
 
-> _Answer:_
+> _Answer:_ For C-style character arrays and pointers, == compares memory addresses, not the text they contain. The two strings have different addresses, so the comparison is false. For std::string, == is overloaded to compare the actual characters.
 >
 
 **`is_led_command()` is called with a `char` array, a `std::string` and `"PING"`. With a
 `const std::string&` parameter, what must the program make for two of these calls? What
 does a `std::string_view` hold instead?**
 
-> _Answer:_
+> _Answer:_ The program must create temporary std::string objects to convert the character array and string literal into std::string. A std::string_view instead holds a lightweight view (pointer and length) of existing text without making a new string copy.
 >
 
 **What did `std::strcpy()` do to the canary in step 6? What did `std::snprintf()` do
 with the characters that did not fit, and how can the program tell that some are
 missing?**
 
-> _Answer:_
+> _Answer:_ std::strcpy() copied the entire alert without checking the buffer size, overwriting the canary and corrupting adjacent memory. std::snprintf() copied only the characters that fit, including space for the null terminator, and discarded the remaining characters. It returns the number of characters that would have been written, excluding the null terminator. If this number is greater than or equal to the buffer size, the text was truncated.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ strings
 >
 
 *Read more (optional): Beginning C++17, Chapter 5 ("Arrays of Characters"), Chapter 7
@@ -196,9 +197,18 @@ fit. Then get the same blocks from a pool of fixed blocks.
 
 | | Free heap bytes |
 |---|---|
-| At the start | |
-| Heap full | |
-| Every second block given back | |
+| At the start |235456 of 236552 heap bytes free |
+| Heap full | 236552|
+| Every second block given back |Got 228 blocks of 1024 bytes |
+
+At the start: 235456 of 236552 heap bytes free
+After giving back every second block: 117808 of 236552 heap bytes free
+Got 228 blocks of 1024 bytes
+Big block: NO MEMORY
+Block 1: at 20006C50
+Block 3: at 20007460
+Extra pool block: at 20005428
+Last released block: at 20005428
 
 ### Checklist
 
@@ -209,24 +219,24 @@ fit. Then get the same blocks from a pool of fixed blocks.
 **In step 6, far more than 4096 bytes were free. Why did the big block not fit? Use the
 addresses of blocks 1 and 3.**
 
-> _Answer:_
+> _Answer:_ The free memory was fragmented into separate gaps. Block 1 is at 0x20006C50 and block 3 is at 0x20007460. Their addresses differ by 0x810 (2064 bytes), showing that allocated blocks occupy memory between them. Although the total free memory exceeded 4096 bytes, there was no single sufficiently large contiguous free area for the allocation.
 >
 
 **The pool gave back a block it had just got back. Why can the pool never end up like
 the heap in step 6?**
 
-> _Answer:_
+> _Answer:_ The pool uses fixed-size blocks stored in a predefined memory area. It allocates and releases complete blocks rather than arbitrary-sized memory regions. Therefore, free blocks remain separate usable slots and cannot become fragmented into smaller unusable gaps like the general heap.
 >
 
 **What do you pay for the pool? Think of a text of 20 bytes, and of the memory while no
 block is in use.**
 
-> _Answer:_
+> _Answer:_ A 20-byte text still occupies an entire 1024-byte block, wasting 1004 bytes. Also, the pool reserves memory for all its blocks even when none are in use. This trades memory efficiency for predictable allocation and protection against external fragmentation.
 >
 
 **Attached file(s):**
 
-> _Filename:_
+> _Filename:_ heap
 >
 
 *Read more (optional): Beginning C++17, Chapter 6 ("Dynamic Memory Allocation", "The
